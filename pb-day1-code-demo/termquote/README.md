@@ -15,12 +15,27 @@ npm run quote -- --age 40 --cover 50l --term 25 --smoker
 npm run quote -- --lead L-1042
 ```
 
+### What `npm run quote -- --age 32 --cover 1cr --term 30` means
+
+It asks: "What would term insurance cost a 32-year-old who wants ₹1 crore of cover for 30 years?"
+
+| Part | Meaning |
+|---|---|
+| `npm run quote` | Runs the `quote` script from `package.json`, which runs `src/cli.ts` |
+| `--` | Everything after this goes to the app, not to npm |
+| `--age 32` | The customer's age |
+| `--cover 1cr` | Cover of ₹1 crore. `50l` means ₹50 lakh, or give the full number, e.g. `10000000` |
+| `--term 30` | Policy term in years |
+| `--smoker` | Optional. Add it if the customer uses tobacco |
+| `--lead L-1042` | Use a saved customer's details from `data/leads.json` instead of typing them |
+
+It prints one line per insurer with the yearly premium, cheapest first, then any insurers that declined and why. The lines starting with a timestamp are the app's own log output.
+
 | Command | What it does |
 |---|---|
 | `npm run quote -- ...` | Prints a quote comparison |
 | `npm test` | Runs the tests |
 | `npm run typecheck` | Checks the TypeScript |
-| `npm run mcp` | Starts the MCP server (Claude Code normally starts it for you) |
 
 ## What's where
 
@@ -33,7 +48,6 @@ src/
   money.ts            paise helpers and ₹ formatting
   log.ts              log lines (to stderr)
   cli.ts              the `npm run quote` command
-  mcp-server.ts       the quote engine as MCP tools
 data/
   insurers/           a sample response from each insurer's API
   leads.json          customer leads

@@ -22,4 +22,7 @@ Compares term-insurance quotes from several insurers for one customer profile an
 - Log with `log()` from `src/log.ts`, never `console.log`. The MCP server talks over stdout, so stray output breaks it.
 
 ## Adding an insurer
-Read its sample in `data/insurers/`, follow `src/insurers/suraksha.ts`, register it in `index.ts`, and add a test with a premium you worked out by hand.
+1. Read its sample in `data/insurers/`.
+2. Write the adapter following `src/insurers/suraksha.ts`, and register it in `src/insurers/index.ts`.
+3. Add a test in `tests/insurers.test.ts` with a premium you worked out by hand.
+4. Run `npm test` and `npm run typecheck`, then `npm run quote -- --age 32 --cover 1cr --term 30` to check the new price looks believable.
