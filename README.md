@@ -48,7 +48,3 @@ To start over at any point, run this inside `termquote/`. It removes everything 
 ```bash
 git restore . && git clean -fd
 ```
-
-### Earlier versions of the labs
-
-Before termquote, labs 01–06 each used a separate sample codebase (camera surveillance, an MCP chat app, e-commerce queries). Those versions are kept on the [`starting-old`](https://github.com/singhsidhukuldeep/acceler-policybazaar-labs/tree/starting-old) branch.
