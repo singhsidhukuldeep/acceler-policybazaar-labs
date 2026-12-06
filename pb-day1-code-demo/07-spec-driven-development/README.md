@@ -248,7 +248,7 @@ Paste:
 /speckit-clarify
 ```
 
-Claude asks **one question at a time**, each with options and a recommended answer. In the rehearsal it asked two:
+Claude asks **one question at a time**, each with options and a recommended answer. The questions differ from run to run; another run asked five. In the rehearsal it asked two:
 
 1. **Should the new index on `payments`, the largest table, be built with `CREATE INDEX CONCURRENTLY`?** A plain `CREATE INDEX` locks the table for writes while it builds. Recommended: yes, concurrently, with the report noting that `up.sql` then can't run inside a single transaction.
 2. **If `out/` already contains results from an earlier run, overwrite them or stop?** Recommended: stop, unless you pass `--force`.
@@ -389,14 +389,18 @@ echo "exit code: $?"
 
 > *Run `npm install` and `npm test`, and tell me how many tests pass. Then run `npx tsx src/cli.ts starter/schema_v1.sql starter/schema_v2.sql --out out/` and tell me the verdict and the exit code. Then show me the findings table from out/report.md.*
 
-**Expected:**
+**Expected:** all tests passing, a one-line verdict, and `out/` containing `up.sql`, `down.sql` and `report.md`. The rest **depends on the decisions in your run's spec**, so check it against your `spec.md` (`grep -n -i -E "verdict|exit code" specs/*/spec.md` finds the rules). Two real runs:
 
-- `npm test`: **126 tests passing** (21 test files).
-- The tool prints `Verdict: BLOCK` and the exit code is **1**, so a CI pipeline would stop here.
-- `out/` contains `up.sql`, `down.sql` and `report.md`.
-- `up.sql` starts with a warning not to run it inside a transaction, because the payments index is built `CONCURRENTLY`, as decided in clarify.
+| | Rehearsal 1 | Rehearsal 2 |
+|---|---|---|
+| Tests | 126 passing | 178 passing |
+| Verdict | `BLOCK` | `DANGEROUS` |
+| Exit code | `1`, so a CI pipeline would stop here | `0`. It's `3` only with `--fail-on dangerous`, because a clarify answer said not to fail by default |
+| Start of `up.sql` | A warning not to run it inside a transaction, because clarify chose `CONCURRENTLY` for the payments index | `BEGIN;`: one transaction, because clarify chose a plain `CREATE INDEX` |
 
-Open `out/report.md`. The v1 → v2 change contains a deliberate mix of safe and dangerous changes, and the report should catch each one:
+Same PRD, same prompts, two different tools: every difference comes from a decision written in that run's spec.
+
+Open `out/report.md`. The v1 → v2 change contains a deliberate mix of safe and dangerous changes, and the report should catch each one. The severities below are from rehearsal 1; yours follow your spec's rule table:
 
 | Change in the samples | Why it matters | Expected finding |
 |---|---|---|
@@ -428,9 +432,9 @@ In the rehearsal the report's summary was **1 Critical, 6 High, 5 Medium, 1 Low*
    cp -R out out-before && npx tsx src/cli.ts starter/schema_v1.sql starter/schema_v2.sql --out out/ --force; diff -r out-before out && echo "identical"
    ```
 
-   Expected: `identical`. (The tool exits with code 1 because the verdict is BLOCK; that's why this uses `;` rather than `&&` before `diff`.)
+   Expected: `identical`. (The tool may exit with a non-zero code when the verdict is risky; that's why this uses `;` rather than `&&` before `diff`.)
 
-3. **It won't overwrite earlier results by accident:** run the first command again without `--force`. Expected: an error saying the files already exist, nothing written, exit code 2.
+3. **Existing results:** run the first command again without `--force`. What happens depends on your clarify answer about existing output files. In rehearsal 1 it refused, with an error and exit code 2; in rehearsal 2 it overwrote them silently, with exit code 0.
 
 **Or ask Claude** to run all three checks:
 

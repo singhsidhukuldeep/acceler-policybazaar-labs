@@ -338,13 +338,13 @@ If Spec Kit isn't installed, use `uvx --from specify-cli==1.4.8 specify init` in
 **Expect:** about 50 seconds.
 
 - A new git branch, such as `001-migration-engine`. Claude picks the name from the description, so yours may differ slightly; the same goes for the `specs/001-…` folder below.
-- `specs/001-migration-engine/spec.md`, about 220 lines: 4 user stories, 16 requirements numbered `FR-…`, 6 success criteria numbered `SC-…`, edge cases and a **safety rule table**.
+- `specs/001-…/spec.md`, about 200 lines: 4 user stories, around 16–23 requirements numbered `FR-…`, around 6–10 success criteria numbered `SC-…`, edge cases and a **safety rule table**. The exact counts differ from run to run.
 
 **Do:** read Claude's summary aloud. It lists the open questions it **answered by itself**.
 
 **Say:** "This is the moment to notice. Claude answered the PRD's open questions on its own. For example, it decided `premium` turning into `annual_premium` is *never* treated as a rename. That's reasonable, but nobody asked us. Without a spec, this decision would be hidden in the code. Here it's written down, where we can disagree."
 
-**Show:** open `specs/001-migration-engine/spec.md` and scroll to the **rule table**: each rule, what triggers it, and its severity.
+**Show:** open `specs/001-…/spec.md` and scroll to the **rule table**: each rule, what triggers it, and its severity.
 
 ---
 
@@ -361,16 +361,20 @@ If Spec Kit isn't installed, use `uvx --from specify-cli==1.4.8 specify init` in
 /speckit-clarify
 ```
 
-**Expect:** one question at a time, with options and a recommended answer. In rehearsals there were two:
+**Expect:** one question at a time, with options and a recommended answer. **The number and the questions differ from run to run:** one rehearsal asked 2, another asked 5. Questions seen in rehearsals:
 
-1. Should the new index on `payments`, the biggest table, be created `CONCURRENTLY`, so it doesn't lock the table?
-2. If results from an earlier run already exist, overwrite them or stop?
+- Should the new index on `payments`, the biggest table, be built `CONCURRENTLY` (no lock), or with a plain `CREATE INDEX` inside one transaction?
+- If results from an earlier run already exist, overwrite them or stop?
+- Should a risky verdict make the tool exit with an error code, so a CI pipeline stops?
+- Do a dropped and an added column of the same base type but different lengths count as a possible rename?
+- How should duplicate table or column definitions be handled?
 
 **Do:** reply `yes` to each, to accept the recommendation.
 
 **Say:**
 
-- On question 1: "A good question. A plain `CREATE INDEX` on a table with tens of millions of rows would block every payment while it builds."
+- On the index question, if it comes up: "A plain `CREATE INDEX` on a table with tens of millions of rows blocks every payment while it builds. That's exactly the kind of decision that should be made on purpose."
+- **"Remember these answers. In step 9, each one will show up in how the tool behaves."**
 - At the end: "Clarify only asks about what's still ambiguous. If you disagree with something specify decided, just tell Claude in plain words, and it updates the spec."
 
 ---
@@ -390,7 +394,7 @@ If Spec Kit isn't installed, use `uvx --from specify-cli==1.4.8 specify init` in
 /speckit-plan Use TypeScript on Node.js 20 or newer, in strict mode, with Vitest for tests and tsx to run it. Write our own small parser for the CREATE TABLE and CREATE INDEX statements in the starter files: no SQL-parsing, diffing or migration libraries. The command is: npx tsx src/cli.ts <old.sql> <new.sql> [--out out/] [--force]. Leave the optional sandbox step out of this version.
 ```
 
-**Expect:** about 55 seconds. Five documents in `specs/001-migration-engine/`: `plan.md`, `research.md`, `data-model.md`, `contracts/cli.md`, `quickstart.md`.
+**Expect:** about 55 seconds. Five documents in `specs/001-…/`: `plan.md`, `research.md`, `data-model.md`, `contracts/cli.md`, `quickstart.md`.
 
 **Show:** open `plan.md` and find the **Constitution Check** table.
 
@@ -496,11 +500,11 @@ yes, apply all the remediation edits
 **Use the wait.** A talk track, roughly 2 minutes each:
 
 1. **Tests first.** "Look at the file names appearing: `tests/` fills up before `src/`. Nobody told Claude to do that in this prompt; the constitution did." Open a new test file in the editor as it appears.
-2. **Everything traces back.** Open `specs/001-migration-engine/tasks.md` next to the code: "Every file being written is a task, every task serves a user story, and every story came from the PRD." Claude may tick tasks off (`[X]`) as it goes, or all at the end.
+2. **Everything traces back.** Open `specs/001-…/tasks.md` next to the code: "Every file being written is a task, every task serves a user story, and every story came from the PRD." Claude may tick tasks off (`[X]`) as it goes, or all at the end.
 3. **When a test fails.** "If something fails here, the rule is: don't just patch the code. Ask which line of the spec allowed it, fix the spec, then re-run." The prompt for that is in "If something goes wrong" at the end.
 4. **Ask the room:** "Which of the PRD's eight open questions would *you* have answered differently from Claude? Where would you have found out, without a spec?"
 
-**When it finishes,** Claude summarises what it built. In the rehearsal: **all 47 tasks done, 126 tests passing**, the type check clean, and the verdict `BLOCK` on the samples. Read aloud the part where it lists what it **couldn't check**. In the rehearsal: it had no real PostgreSQL to test against, it refuses primary-key changes because the spec doesn't cover them, and a few lower-priority analyze findings were still open. **Say:** "That's honest, and each of those is a gap to close in the spec, then re-run."
+**When it finishes,** Claude summarises what it built. In rehearsals: **every task done** (47 in one run, 48 in another), **all tests passing** (126 in one, 178 in another), and a verdict on the samples. Your numbers will differ. Read aloud the part where it lists what it **couldn't check**. In the rehearsal: it had no real PostgreSQL to test against, it refuses primary-key changes because the spec doesn't cover them, and a few lower-priority analyze findings were still open. **Say:** "That's honest, and each of those is a gap to close in the spec, then re-run."
 
 Stay in Claude for step 9.
 
@@ -511,7 +515,7 @@ Stay in Claude for step 9.
 > **What this step does.** Proves the result. You run the tests and the tool itself on the two sample schemas, then check it against what the PRD asked for.
 > - **Input:** the code from step 8, and the two schemas in `starter/`.
 > - **Output:** `out/up.sql` (the migration), `out/down.sql` (the rollback) and `out/report.md` (the risk report and verdict).
-> - **Why it matters:** this is the PRD's original request, delivered, and you can show it catching every dangerous change.
+> - **Why it matters:** this is the PRD's original request, delivered, and you can show it catching every dangerous change. You can also show that **its exact behaviour comes from your spec**: every decision traces back to a line in `spec.md`.
 
 Still inside Claude.
 
@@ -526,7 +530,7 @@ Still inside Claude.
 | `npm install` | Install the tools the project's `package.json` lists, such as TypeScript and Vitest. Claude normally did this during implement |
 | `npm test` | Run all the tests |
 
-**Expect:** every test passing. In the rehearsal: `Test Files 21 passed`, `Tests 126 passed`; your count may differ a little. (`npm install` makes sure the tools the plan chose are installed. Claude normally did this during implement, so it finishes in a second.)
+**Expect:** every test passing. The count depends on the tasks your run created: 126 in one rehearsal, 178 in another. (`npm install` makes sure the tools the plan chose are installed. Claude normally did this during implement, so it finishes in a second.)
 
 **Say:** "Everything here was built from the spec, in front of you."
 
@@ -543,41 +547,46 @@ Still inside Claude.
 | `starter/schema_v1.sql starter/schema_v2.sql` | The two inputs: the old schema, then the new one |
 | `--out out/` | Write `up.sql`, `down.sql` and `report.md` into a folder called `out/` |
 | `;` | Then run the next command, whether or not the first one succeeded |
-| `echo "exit code: $?"` | Print the tool's exit code: `0` = SAFE, `1` = REVIEW or BLOCK, `2` = an error. `$?` always holds the exit code of the previous command |
+| `echo "exit code: $?"` | Print the tool's exit code. `$?` always holds the exit code of the previous command. What each code means was decided in your spec |
 
-**Expect:**
+**Expect:** a one-line verdict, then the exit code. **The verdict's name and the exit code depend on the decisions in your run's spec**, so check them against it. Two real runs:
+
+| | Rehearsal 1 | Rehearsal 2 |
+|---|---|---|
+| Verdict printed | `Verdict: BLOCK` | `Verdict: DANGEROUS — Highest severity is high: 8 high, 2 medium, 1 low.` |
+| Exit code | `1` | `0`. It's `3` only with `--fail-on dangerous` |
+| Why | Specify decided a risky verdict exits with 1 | A clarify answer: "don't fail by default; add an optional `--fail-on` flag" |
+
+**Do:** show where your run decided this, in your spec:
 
 ```
-Verdict: BLOCK
-Output: out/
-exit code: 1
+! grep -n -i -E "verdict|exit code" specs/*/spec.md
 ```
 
-**Say:** "BLOCK, exit code 1. In a CI pipeline, this migration would be stopped automatically."
+**Say:** "Here's the verdict, and here's the exact line in our spec that decided it. Nothing about this tool's behaviour is hidden in the code."
 
 **Or ask Claude** instead of typing the commands:
 
 > *Run `npm test` and tell me how many tests pass. Then run `npx tsx src/cli.ts starter/schema_v1.sql starter/schema_v2.sql --out out/` and tell me the verdict and the exit code. Then show me the findings table from out/report.md.*
 
-**Show:** open `out/report.md` in the editor. Walk the findings table, top to bottom. In the rehearsal it was:
+**Show:** open `out/report.md` in the editor and walk through the findings. Every run should catch the same dangerous changes, but the **severities and wording follow your spec's rule table**, so they vary. Two real runs:
 
-| Finding | Say |
-|---|---|
-| **Critical**: drop table `quote_cache` | "All its rows destroyed." |
-| **High**: add `annual_premium` / `sales_channel` NOT NULL without default | "Fails instantly on a table that already has rows." |
-| **High**: drop column `legacy_crm_id`, drop column `premium` | "Data destroyed." |
-| **High**: possible rename, `premium` → `annual_premium` | "Probably a rename, and the tool says so instead of guessing. That's constitution principle 1." |
-| **High**: `claims.description` 2,000 → 500 characters | "Fails if any longer description exists." |
-| **Medium**: index on `payments`, created `CONCURRENTLY` | "Our clarify answer, in action." |
-| **Medium**: email made UNIQUE | "Fails if there are duplicate emails." |
-| **Medium** ×3: rollback restores structure only | "`down.sql` can bring back a dropped column, but not its data. The report says so honestly." |
-| **Low**: status default `active` → `pending` | "Only affects new rows." |
+| Change in the samples | Rehearsal 1 | Rehearsal 2 | Say |
+|---|---|---|---|
+| Table `quote_cache` dropped | Critical | High | "All its rows destroyed." |
+| `annual_premium` and `sales_channel` added as NOT NULL with no default | High | High | "Fails instantly on a table that already has rows." |
+| Columns `legacy_crm_id` and `premium` dropped | High | High | "Data destroyed." |
+| `premium` → `annual_premium`, same type | High: possible rename | High: possible rename | "Probably a rename, and the tool says so instead of guessing. That's constitution principle 1." |
+| `legacy_crm_id` → `preferred_language` | not flagged | High: possible rename | "Rehearsal 2's clarify answer said any length counts. That's a decision, written in the spec." |
+| `claims.description` 2,000 → 500 characters | High | High | "Fails if any longer description exists." |
+| `customers.email` made UNIQUE | Medium | Medium | "Fails if there are duplicate emails." |
+| New index on `payments` | Medium, built `CONCURRENTLY` | Medium, "blocking index build" | "Our clarify answer about the index, in action." |
+| Dropped column or table restored by `down.sql` | Medium ×3: rollback restores structure only | Noted in `down.sql` | "The rollback can bring back the structure, but not the data." |
+| `policies.status` default `active` → `pending` | Low | Low | "Only affects new rows." |
 
-Your run's wording may differ, but the same changes should be caught, because they come from the rule table in your spec.
+**Say:** "And what's *not* in the report matters too: the new `policy_documents` table is safe, and the tool doesn't flag it."
 
-**Say:** "And what's *not* in the report matters too: the new `policy_documents` table and the new nullable column are safe, and the tool doesn't flag them."
-
-**Show:** open `out/up.sql`. The first lines warn not to run it inside a transaction, because of the `CONCURRENTLY` index.
+**Show:** open `out/up.sql`. What its first lines say depends on the index answer from clarify: with `CONCURRENTLY`, a warning not to run the file inside a transaction; with a plain `CREATE INDEX`, the whole file is one transaction, starting with `BEGIN;`.
 
 **Do:** two quick checks from the PRD:
 
@@ -591,13 +600,13 @@ Your run's wording may differ, but the same changes should be caught, because th
 ! npx tsx src/cli.ts starter/schema_v1.sql starter/schema_v2.sql --out out/; echo "exit code: $?"
 ```
 
-**Expect:** an error that the files already exist, and exit code 2. **Say:** "It refuses to overwrite earlier results without `--force`. That was our second clarify answer."
+**Expect:** it depends on your clarify answer about existing output files. In rehearsal 1 it **refused**: an error that the files already exist, and exit code 2. In rehearsal 2 it **overwrote them silently**, with exit code 0. **Say:** "Whichever happened, it's exactly what we decided in clarify, and it's written in the spec."
 
 **Or ask Claude** for both checks:
 
 > *Run the tool with starter/schema_v1.sql as both inputs, writing to out-same/, and tell me the verdict. Then run the first command again, without --force, and tell me what happens and the exit code.*
 
-**Optional, if there's time:** show `specs/001-migration-engine/tasks.md` with the tasks ticked `[X]`, and point out that the spec, plan and tasks belong in the same commit as the code.
+**Optional, if there's time:** show `specs/001-…/tasks.md` with the tasks ticked `[X]`, and point out that the spec, plan and tasks belong in the same commit as the code.
 
 ---
 
@@ -611,6 +620,7 @@ Your run's wording may differ, but the same changes should be caught, because th
 4. "The constitution works like CLAUDE.md for the whole pipeline: test-first was enforced at every step."
 5. "Every Spec Kit command is a skill. Everything you learned today fits together."
 6. "When something comes out wrong, fix the spec first, then re-run. The spec is the source of truth."
+7. "Run the same PRD twice and you can get two different tools, because different decisions get made. With a spec, every difference is written down, and you can point at the line that caused it."
 
 Point learners to `07-spec-driven-development/README.md` to repeat the demo, and `post-read-extra-sources.md` for further reading.
 
