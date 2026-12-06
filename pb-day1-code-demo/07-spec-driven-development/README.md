@@ -84,16 +84,7 @@ From the rehearsal, on Claude Code with Sonnet 5.5:
 
 Everything before implement takes about **7 minutes** of Claude's time. With your explanations, steps 0–6 take **25–30 minutes**. Implement then adds about 9 minutes of building.
 
-### Keeping the demo short
-
-Implement is the only slow step, so you don't have to wait through it on stage:
-
-1. **Before the session**, run the whole pipeline once in a second folder, for example `~/migration-engine-ready`, so you have a finished project.
-2. **On stage**, run steps 0–6 live. They're quick, and they're where the teaching is.
-3. **Start `/speckit-implement` live** and let it run for 2–3 minutes, so the audience sees it ticking off tasks and writing tests before code.
-4. **Switch to the prepared folder** for step 8: run the tests and the tool, and open the report.
-
-That's a **35–40 minute** session with no waiting. To build less, you can also ask for only the first user story: `/speckit-implement only Phase 1 to Phase 3`.
+To build less, you can ask for only the first user story: `/speckit-implement only Phase 1 to Phase 3`.
 
 ### What you need
 
@@ -109,6 +100,13 @@ That's a **35–40 minute** session with no waiting. To build less, you can also
 
   On Windows, see [uv's install page](https://docs.astral.sh/uv/getting-started/installation/).
 
+**Official links:**
+
+- Spec Kit: [github.com/github/spec-kit](https://github.com/github/spec-kit), and its documentation at [github.github.io/spec-kit](https://github.github.io/spec-kit/)
+- uv: [docs.astral.sh/uv](https://docs.astral.sh/uv/), and its [installation page](https://docs.astral.sh/uv/getting-started/installation/)
+
+Every set of terminal commands below also has **a prompt you can give Claude instead**. Claude runs the same commands for you.
+
 ### Step 0: install Spec Kit and set up the project
 
 **Install Spec Kit** once. Pin the version, so everyone in the room gets the same behaviour:
@@ -119,6 +117,10 @@ specify version
 ```
 
 (To run it without installing, use `uvx --from specify-cli==1.4.8 specify …` instead of `specify …`.)
+
+**Or ask Claude,** started in any folder:
+
+> *Install the Spec Kit command-line tool, version 1.4.8, with `uv tool install specify-cli==1.4.8`. If uv isn't installed, install it first from https://docs.astral.sh/uv/getting-started/installation/. Then run `specify version` and tell me the version.*
 
 **Create the project** in an empty folder **outside this repo**, for example in your home folder:
 
@@ -163,6 +165,19 @@ migration-engine/
 ```
 
 Point out: **there is no application code.** Spec Kit installed a *way of working*, not a project.
+
+**Or do the whole setup by asking Claude.** Create an empty folder and start Claude in it:
+
+```bash
+mkdir ~/migration-engine && cd ~/migration-engine
+claude
+```
+
+Then paste, replacing `<path-to-this-repo>` with where you cloned this repo:
+
+> *Set up this empty folder as a Spec Kit project for Claude Code. Run `specify init --here --integration claude --script sh --extension git --non-interactive`. Then copy prd-migration-engine.md and the starter folder from <path-to-this-repo>/pb-day1-code-demo/07-spec-driven-development into this folder, run git init, and commit everything with the message "Start from the PRD". Finally, list what Spec Kit added, including the skills in .claude/skills.*
+
+Claude runs the commands, commits, and lists the 14 skills and the `.specify/` folder. Then **restart Claude** (`/exit`, then `claude`) so the new `/speckit` commands are loaded. If Spec Kit isn't installed, replace `specify init` in the prompt with `uvx --from specify-cli==1.4.8 specify init`.
 
 **Start Claude Code** in the project folder:
 
@@ -370,6 +385,10 @@ npx tsx src/cli.ts starter/schema_v1.sql starter/schema_v2.sql --out out/
 echo "exit code: $?"
 ```
 
+**Or ask Claude,** started inside `migration-engine/`:
+
+> *Run `npm install` and `npm test`, and tell me how many tests pass. Then run `npx tsx src/cli.ts starter/schema_v1.sql starter/schema_v2.sql --out out/` and tell me the verdict and the exit code. Then show me the findings table from out/report.md.*
+
 **Expected:**
 
 - `npm test`: **126 tests passing** (21 test files).
@@ -412,6 +431,11 @@ In the rehearsal the report's summary was **1 Critical, 6 High, 5 Medium, 1 Low*
    Expected: `identical`. (The tool exits with code 1 because the verdict is BLOCK; that's why this uses `;` rather than `&&` before `diff`.)
 
 3. **It won't overwrite earlier results by accident:** run the first command again without `--force`. Expected: an error saying the files already exist, nothing written, exit code 2.
+
+**Or ask Claude** to run all three checks:
+
+> *Run the tool with starter/schema_v1.sql as both inputs, writing to out-same/, and tell me the verdict. Then copy out/ to out-before/, run the original command again with --force, and compare out-before/ with out/. Finally, run the original command once more without --force, and tell me what happens and the exit code.*
+
 ### Step 9 (optional): converge and commit
 
 - `/speckit-converge` compares the finished code with the spec and adds any unbuilt work to `tasks.md` as new tasks.
@@ -443,6 +467,22 @@ migration-engine/
 
 **Skip it** for a one-file bug fix or a small change where plan mode alone is enough, or when you can't yet describe what you want: Spec Kit generates *from* a description.
 
+### Using Spec Kit on an existing codebase
+
+Spec Kit also works in a project that already exists. In that project's folder, run the same setup command with `--force`:
+
+```
+specify init --here --force --integration claude --script sh --extension git --non-interactive
+```
+
+| What to know | Detail |
+|---|---|
+| Why `--force` | Spec Kit refuses a folder that isn't empty unless you add it |
+| What it changes | It only **adds** `.claude/skills/` (the `speckit-…` skills) and `.specify/`. Tested on a copy of the termquote app: no existing file changed, and its tests still passed |
+| Before you run it | Commit your work, or use a new branch, so you can see exactly what was added and undo it if you want |
+| Then | Run `/speckit-constitution`, and ask Claude to base the principles on the existing code, for example: *"Read this codebase and propose a constitution from its existing conventions."* Then use `/speckit-specify` for **one new feature at a time**. Spec Kit specs new features; it doesn't document the whole existing system |
+| To remove it | Delete `.specify/` and the `speckit-…` folders in `.claude/skills/` |
+
 ### Troubleshooting
 
 | Problem | Likely cause | Fix |
@@ -456,4 +496,4 @@ migration-engine/
 
 ### Start over
 
-Delete the `migration-engine` folder and repeat from step 0.
+Delete the `migration-engine` folder and repeat from step 0. Or ask Claude: *Delete the ~/migration-engine folder and everything in it.*
