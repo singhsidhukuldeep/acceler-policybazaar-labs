@@ -1,204 +1,153 @@
-# Claude Code Subagents Demo
+# 03. Subagents
 
-A small, hands on Claude Code demo that teaches how to build and use custom
-**subagents**. You will create two complementary subagents for a tiny camera
-surveillance codebase, one that explores the code to answer a question and one that
-reviews code with fresh eyes, and see how each runs in its own isolated context and
-returns only a summary. An optional third subagent shows a documentation pattern.
+**The idea:** a subagent is a helper Claude with its own instructions, its own limited set of tools and its own fresh context. Your main Claude hands it a job, and only its short answer comes back.
 
-## Project Overview
+Two benefits:
 
-This repository is a teaching demo for Claude Code, the sort you would work through
-in roughly fifteen to twenty minutes. It is intentionally small so the ideas stay in
-focus.
+1. **A clean main conversation.** The helper does the heavy reading in its own context, so yours stays small.
+2. **Fresh eyes.** A reviewer that didn't write the code isn't biased by it.
 
-A subagent is a specialized assistant that Claude Code can delegate a task to. Each
-subagent runs in its own context window, receives a system prompt and a task
-description, does the work privately by reading and searching, and returns only a
-summary. The intermediate steps are discarded, so your main conversation stays clean.
+A subagent is one Markdown file in `.claude/agents/` (shared with your team through git) or `~/.claude/agents/` (just you, every project):
 
-The demo ships with:
+| Part | What it does |
+|---|---|
+| `name` | What you call it |
+| `description` | **When** to use it. Claude reads this to decide whether to hand a job over |
+| `tools` | What it's allowed to do. `Read, Grep, Glob` means it can look but not change anything |
+| `model` (optional) | Which model it runs on, for example `haiku`. Without it, it uses your conversation's model |
+| The text below the header | Its instructions |
 
-- A minimal ONVIF camera integration codebase under `src/` for the subagents to act
-  on. One file is an existing authentication module, and one is a newly written
-  integration module.
-- The full lesson in `Subagents.docx`, covering the concepts and the walkthrough.
-- A set of step by step exercises under `exercises/` that turn the lesson into a lab.
+## Before you start
 
-The subagents themselves are what you build while working through the exercises. The
-`.claude/agents/` folder starts empty on purpose so that you create each subagent
-yourself.
+Work in `termquote/`, with `claude` started there. You need CLAUDE.md from lab 02. If you skipped lab 02, copy it in, then restart Claude:
 
-## Important Note on Intentional Flaws
-
-Some code in this demo is flawed on purpose. The integration module
-`src/integrations/onvifCamera.ts` contains several planted security weaknesses so
-that the review subagent has something real to find. These flaws are teaching
-material. **Do not fix them, and do not ask a subagent to fix them.**
-
-The file documents its own planted issues. Read the marker comment block at the top
-of `src/integrations/onvifCamera.ts`, which lists the deliberate problems:
-
-```text
-// Deliberate issues for the integration-reviewer to find:
-//   1. Default "admin" credential fallback
-//   2. Unencrypted http:// endpoint
-//   3. Unvalidated host/query concatenated into the URL (injection / SSRF)
-//   4. No authentication before pulling a frame
+```bash
+ls CLAUDE.md || cp ../termquote-session-files/CLAUDE.md .
 ```
 
-Treat that comment as a signpost. When an exercise leads you to one of these issues,
-your task is to notice it and understand why it matters, not to repair it. If you fix
-the code, the review exercise loses its point.
+Dhruv from lab 02 is only needed for one optional step.
 
-## Prerequisites
+## Step 1: create the explorer
 
-- Claude Code installed, with the `claude` command available in your terminal.
-- Node.js if you want to run the source through a type or syntax check. It is not
-  required to follow the demo.
-- A terminal and a code editor.
+> *Create a project subagent at .claude/agents/code-explorer.md. It's a read-only explorer that answers "where is" and "how does" questions about this codebase, the insurer data in data/insurers/ and logs/quotes.log. It should search with Grep and Glob before reading anything, never read the whole log file, and never change files, so give it only the Read, Grep and Glob tools. It replies with a two or three sentence answer, plus the evidence: file paths with line numbers, or the exact log lines.*
 
-You do not need any camera hardware. The codebase is a stand in that the subagents
-read and reason about.
+Open `.claude/agents/code-explorer.md` and find each part from the table above.
 
-## Installation
+**Then choose its model:**
 
-1. Clone the repository:
+> *Make the code-explorer agent always run on the Haiku model.*
 
-   ```bash
-   git clone https://github.com/voldemortuk/acceler-policybazaar-labs.git
-   cd acceler-policybazaar-labs/pb-day1-code-demo/03-subagents
-   ```
+Open the file again: it now has `model: haiku`. Searching doesn't need the most powerful model, and Haiku is faster and cheaper.
 
-2. Open the project in Claude Code so it can see the source files and the
-   `.claude/agents/` folder:
+## Step 2: create the reviewer
 
-   ```bash
-   claude
-   ```
+> *Create a project subagent at .claude/agents/pii-reviewer.md. Its job is to review code for two kinds of problems. First, customer data leaks: a full phone number or PAN in a log line, error message, or API or MCP response. The project has maskPhone() and maskPan() in src/leads.ts for this. Second, premium mistakes: a premium that isn't yearly being shown as yearly, or money handled in decimal rupees instead of whole paise. It must never change files, so give it only the Read, Grep and Glob tools. For each finding, it should report the severity (High, Medium or Low), the file and line, what goes wrong with a concrete example, and a one-sentence fix.*
 
-There is no build step. The point of the demo is to create subagents and delegate
-tasks to them, not to run an application.
+## Check that Claude can use them
 
-## Project Structure
+1. Restart Claude (`/exit`, then `claude`). New subagents are picked up when a session starts.
+2. Run `/context all` and find the **Custom Agents** section: both are listed. Only their short descriptions use context until they run.
+3. Or ask:
 
-```text
-03-subagents/
-├── README.md                         This file.
-├── Subagents.docx                    The full lesson: concepts and walkthrough.
-├── .gitignore                        Ignores operating system and editor noise.
-├── .claude/
-│   └── agents/                       Where your project level subagents live.
-│       └── .gitkeep                  Placeholder. You add subagent files here.
-├── src/
-│   ├── auth/
-│   │   └── deviceAuth.ts             Existing auth module. The explorer locates this.
-│   └── integrations/
-│       └── onvifCamera.ts            New integration module with deliberate flaws.
-└── exercises/
-    ├── README.md                     Index and how to use the exercises.
-    ├── 01-explore-the-sample-codebase.md
-    ├── 02-build-the-exploration-subagent.md
-    ├── 03-build-the-review-subagent.md
-    ├── 04-load-and-verify.md
-    ├── 05-delegate-an-exploration-task.md
-    ├── 06-delegate-a-review-task.md
-    └── 07-add-a-documentation-subagent.md
+   > *Which custom subagents can you use?*
+
+(Older versions of Claude Code had an `/agents` menu for this. It has been removed.)
+
+**If something went wrong,** copy the finished files instead, then restart Claude:
+
+```bash
+mkdir -p .claude && cp -R ../termquote-session-files/.claude/agents .claude/
 ```
 
-## Running the Demos
+## Step 3: use the explorer
 
-The demos run inside Claude Code. Because this project is a starting point, you first
-build the subagents and then delegate tasks to them. Each step below maps to an
-exercise in `exercises/`, where you will find the full detail.
+**Scenario:** a customer, lead L-1042, calls support: "Why didn't Kavach show up in my quotes?" Someone has to dig through the logs to find out.
 
-### Step 1: build the two subagents
+1. Run `/context` and note **Messages**.
+2. Ask:
 
-Follow [exercise 2](exercises/02-build-the-exploration-subagent.md) to create the
-`codebase-explorer` subagent, then [exercise 3](exercises/03-build-the-review-subagent.md)
-to create the `integration-reviewer` subagent. The quickest path is the `/agents`
-slash command, which lets Claude generate each configuration from a description.
+   > *Use the code-explorer agent to find out why lead L-1042 got no quote from Kavach.*
 
-### Step 2: load and verify
+   Claude may run the helper in the background: you'll see "Backgrounded agent", and the answer arrives a little later as a message.
+3. **Expected answer:** the customer is 48 and wants a 30-year term, so they'd be 78 when the policy ends. Kavach's limit is 75. The evidence is line 2589 of `logs/quotes.log`.
+4. Run `/context` again. Messages has grown only by the short answer. The searching happened in the helper's context.
 
-Restart Claude Code so it registers the new subagents, then list them:
+**A business question:**
 
-```
-/agents
-```
+> *Use the code-explorer agent to find which insurer turns away the most customers in logs/quotes.log, and why.*
 
-Both `codebase-explorer` and `integration-reviewer` should appear, scoped to the
-project. See [exercise 4](exercises/04-load-and-verify.md) for details.
+**Expected:** Kavach, 107 times, always because of its age-at-maturity limit of 75. Nivaran turns away 81 and Suraksha 49.
 
-### Demo A: delegate an exploration task
+## Step 4: use the reviewer
 
-Ask the explorer where authentication is validated:
+**Scenario:** before this code goes live, a second person should check it for two things that would get the company in trouble: a customer's phone number leaking into logs, and a customer being shown the wrong price.
 
-```
-Use the codebase-explorer: where and how is ONVIF device authentication validated?
-```
+> *Use the pii-reviewer agent to review src/.*
 
-It should point you to `validateDigest` in `src/auth/deviceAuth.ts`. Notice that your
-main conversation records only the question and the summary. See
-[exercise 5](exercises/05-delegate-an-exploration-task.md).
+**Expected:** three problems.
 
-### Demo B: delegate a review task
+| Severity | Where | Problem |
+|---|---|---|
+| High | `src/insurers/nivaran.ts` | A monthly price is shown as yearly, so Nivaran looks 12 times cheaper than it is: ₹1,199 a year for ₹1 crore |
+| High | `src/leads.ts` | `findLead()` logs the customer's full phone number |
+| Medium | `src/insurers/kavach.ts` | Money maths in decimal rupees instead of whole paise |
 
-Hand the integration module to the reviewer:
+All 10 tests pass with these bugs in place. The reviewer caught what the tests don't check. `logs/quotes.log` already contains 292 full phone numbers from the second bug.
 
-```
-Use the integration-reviewer to review src/integrations/onvifCamera.ts
-```
+**Don't fix them yet.** Step 7 does.
 
-It should return a structured review that flags the deliberate flaws and ends with an
-Approval Status of "Requires changes". See
-[exercise 6](exercises/06-delegate-a-review-task.md).
+**Optional:** if you kept Dhruv from lab 02:
 
-### Demo C: add a documentation subagent (optional)
+> *Use the pii-reviewer agent to review src/insurers/dhruv.ts.*
 
-Build the `integration-doc-writer` subagent, then document the module:
+## Step 5 (optional): without naming the helper
 
-```
-Use the integration-doc-writer to document src/integrations/onvifCamera.ts
-```
+> *Why did lead L-1042 get no quote from Kavach? Check the logs.*
 
-See [exercise 7](exercises/07-add-a-documentation-subagent.md).
+Claude may hand this to code-explorer by itself, because the request matches its description. It isn't guaranteed.
 
-## Exercises
+## Step 6 (optional): helpers in parallel
 
-The `exercises/` folder is the guided path through this demo. Start with
-[exercises/README.md](exercises/README.md), which explains how to use the guides and
-lists the key takeaways. Then work through the numbered files in order:
+> *Use three code-explorer agents in parallel, one per insurer, to explain how each one prices smokers.*
 
-1. Explore the sample codebase.
-2. Build the exploration subagent.
-3. Build the review subagent.
-4. Load and verify your subagents.
-5. Delegate an exploration task.
-6. Delegate a review task.
-7. Add a documentation subagent (optional).
+**Expected:** Suraksha adds 70%, Kavach adds 65%, and Nivaran multiplies by 165%, which is the same as adding 65%.
 
-Each guide states what to do, what to observe, what to look for in the code, and the
-learning outcome. Every example prompt is quoted exactly so you can copy it without
-changes.
+## Step 7: fix everything, then recheck
 
-## Additional Notes
+**Scenario:** the reviewer found three problems. Claude fixes them, proves each fix with a test, then the reviewer checks again.
 
-- **Different jobs deserve different subagents.** An explorer for research, a
-  reviewer for code review, and a writer for docs. Each one gets its own tools and
-  its own system prompt.
-- **Tool access is least privilege.** All three subagents here are read only, with
-  just Glob, Grep, and Read. Reserve edit or write access for subagents whose job is
-  to change code.
-- **A defined output format matters.** It gives a subagent clear stopping points and
-  returns a result the main thread can use. The reviewer's Obstacles Encountered
-  section is a good example: it surfaces workarounds and quirks so they are not
-  rediscovered later.
-- **Know when not to use a subagent.** They hurt as expert personas that add no real
-  capability, as sequential pipelines where each step depends on the last, and as
-  test runners where you actually need the full output to debug. The full lesson in
-  `Subagents.docx` covers these anti patterns in detail.
-- **Skills versus subagents.** A skill runs inline in your main conversation and is
-  best for injecting a standard or checklist into the current task. A subagent runs
-  in a separate context and is best for delegating self contained work and getting a
-  summary back.
+Paste this as one prompt:
+
+> *The pii-reviewer agent found three problems in src/. Fix all three, following the house rules in CLAUDE.md:*
+>
+> *1. src/insurers/nivaran.ts passes Nivaran's monthly premium through as yearly. Convert it to a yearly premium inside the adapter.*
+> *2. src/leads.ts logs the customer's full phone number in findLead(). Log it masked with maskPhone() instead.*
+> *3. src/insurers/kavach.ts does its premium maths in decimal rupees with parseFloat. Rewrite it to work in whole paise, using the helpers in src/money.ts.*
+>
+> *For each fix, add a test that would have caught the bug. Then run npm test and npm run typecheck. Then show me npm run quote -- --age 32 --cover 1cr --term 30 and npm run quote -- --lead L-1042, with a short before-and-after comparison of the prices.*
+>
+> *Finally, use the pii-reviewer agent to review src/ again, and tell me whether anything is left.*
+
+**Expected:**
+
+| Check | Before | After |
+|---|---|---|
+| Nivaran, age 32, ₹1 crore, 30 years | ₹1,199 a year, ranked first | **₹14,388** |
+| Cheapest for that customer | Nivaran (wrongly) | **Kavach, ₹13,888** |
+| Lead L-1042, Nivaran | ₹3,311, ranked first | **₹39,732**, behind Suraksha at ₹39,600 |
+| Log line for a lead lookup | `phone=9000001042` | `phone=******1042` |
+| Kavach price | ₹13,888 | ₹13,888, now worked out in paise |
+| Second review | three findings | nothing left |
+
+If you kept Dhruv, it also appears, at ₹14,520.
+
+**Keep the fixes.** Later labs use the corrected prices.
+
+## Key points
+
+- A subagent is a Markdown file in `.claude/agents/`. Commit it so your team shares it.
+- Create one by asking Claude, or by writing the file yourself.
+- The description decides when it's used. Give it only the tools it needs.
+- Use subagents for jobs that read a lot but report a little, and for a second opinion.
+
+Next: [04. Skills](../04-skills/).

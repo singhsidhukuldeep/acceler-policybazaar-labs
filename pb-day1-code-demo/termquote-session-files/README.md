@@ -3,6 +3,7 @@
 These are your notes for the session. Follow them from top to bottom.
 
 - The app you demo on is **`../termquote/`**. Always run `claude` from inside that folder.
+- Attendees repeat each topic on their own copy of termquote, following the guides in `../01-context-management/` to `../06-hooks/`. The guides use the same steps and prompts as these notes, without the presenter commentary.
 - This folder, **`termquote-session-files/`**, holds finished copies of every file you add during the session. They sit outside the app so Claude can't see them until you copy them in. Use them as references and fallbacks.
 
 Files starting with a dot are hidden in Finder. Press Cmd+Shift+. to show them.
@@ -397,7 +398,15 @@ A tip for the audience: don't copy the README into CLAUDE.md. If Claude needs so
 
 #### Step 1: without CLAUDE.md
 
-Ask: *"Add Dhruv Life as a new insurer. Its sample API response is in data/insurers/dhruv.json."*
+**First, ask a question only the house rules can answer:**
+
+> *Is it OK to log a customer's phone number in this project?*
+
+Without CLAUDE.md, Claude has to search the code to guess, and `src/leads.ts` does exactly that, so its answer is uncertain or wrong. You'll ask the same question again in step 3, after adding CLAUDE.md.
+
+**Then ask for a task:**
+
+> *Add Dhruv Life as a new insurer. Its sample API response is in data/insurers/dhruv.json.*
 
 Dhruv is a good test because its data is awkward: prices are in **rupees**, per **half-year**. Check the result against this list:
 
@@ -418,7 +427,6 @@ git restore . && git clean -fd
 
 This is the **only reset during the session**. It's safe here because nothing else has been added yet. Run `git status --short .` afterwards: it should print nothing.
 
-If you want to use the backup question from "If Claude gets step 1 right anyway" below, ask it **now**, before adding CLAUDE.md.
 
 #### Step 2: add CLAUDE.md
 
@@ -455,7 +463,8 @@ Then open CLAUDE.md on screen and walk through its four parts. These are what a 
 
 - `/memory`: lists CLAUDE.md as loaded
 - `/context`: a new "Memory files" line has appeared since topic 1
-- Ask: *"What are this project's house rules for money?"* Claude answers immediately, without opening any files.
+- Ask the question from step 1 again: *"Is it OK to log a customer's phone number in this project?"* This time Claude answers "no, use `maskPhone()`" straight away, without opening any files.
+- Or ask: *"What are this project's house rules for money?"* Claude answers immediately from CLAUDE.md.
 
 #### Step 4: the same task again
 
@@ -463,13 +472,9 @@ Ask for Dhruv Life again with the same prompt and go through the same checklist.
 
 **Keep this Dhruv.** Don't reset: topic 3 reviews it, and it appears in the quotes from here on at ₹14,520.
 
-#### If Claude gets step 1 right anyway
+#### If Claude gets the Dhruv task right anyway
 
-This can happen, because Dhruv's data literally says `HALF_YEARLY`. Rehearse step 1 a few times to see what it usually does. If it gets it right on stage, use the contrast below as well. It has to be asked **before** you add CLAUDE.md.
-
-Without CLAUDE.md, ask: *"Is it OK to log a customer's phone number in this project?"* Claude has to search the code to guess. It finds `leads.ts` doing exactly that, so its answer is uncertain or wrong. With CLAUDE.md it answers "no, use `maskPhone()`" straight away, without reading a single file.
-
-The message stays the same either way: without CLAUDE.md, Claude might get it right. With it, Claude gets it right every time.
+This can happen, because Dhruv's data literally says `HALF_YEARLY`. The phone-number question in steps 1 and 3 is your reliable contrast. The message stays the same either way: without CLAUDE.md, Claude might get it right. With it, Claude gets it right every time.
 
 #### What the audience should take home
 

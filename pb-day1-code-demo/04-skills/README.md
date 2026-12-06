@@ -1,160 +1,84 @@
-# Claude Code Skill Demo
+# 04. Skills
 
-A small, self contained Claude Code teaching demo. It walks you through building your
-first Claude Code Skill: a reusable `surveillance-security-review` Skill that activates
-automatically whenever you ask Claude to review camera or streaming code, and surfaces
-a common surveillance vulnerability, hardcoded camera credentials.
+**The idea:** a skill is a written playbook for one kind of task. Claude keeps only its one-line description in mind, and reads the full playbook only when a task needs it.
 
-## Project Overview
+Every team has jobs it repeats with the same steps: onboarding an insurer, preparing a release, writing an incident report. A skill makes Claude follow those steps, and their checks, every time.
 
-This repository is a hands on lesson, not a production application. In roughly 10 to
-15 minutes you will:
+**CLAUDE.md, skill or subagent?**
 
-- Create a reusable security review Skill from a single `SKILL.md` file.
-- Load it into Claude Code and run it against a sample module with known
-  vulnerabilities.
-- Restrict the Skill to read only access for safe, repeatable reviews.
+| | CLAUDE.md | Skill | Subagent |
+|---|---|---|---|
+| What it is | The project's rules | A playbook for one kind of task | A separate helper |
+| When it's loaded | In full, in every session | Description always; full text only when needed | Description always; runs only when given a job |
+| Who does the work | Claude | Claude, in your conversation | The helper, in its own context |
+| Example | "Money is whole paise" | "How to add an insurer, step by step" | "Review src/ for leaks" |
 
-The examples use TypeScript, and the Skill applies to both TypeScript and JavaScript.
-The lesson is captured in two places: `INSTRUCTIONS.md` holds the Markdown walkthrough,
-and `Skills.docx` holds the full Skills guide together with the demo. The `exercises/`
-folder breaks the same lesson into short, ordered guides you can follow step by step.
+If a section of CLAUDE.md is turning into a long how-to, move it into a skill.
 
-## Important Note on Intentional Flaws
+A skill is a folder with a `SKILL.md` file, in `.claude/skills/` (shared with your team through git) or `~/.claude/skills/` (just you, every project):
 
-The sample module `cameraClient.ts` contains deliberate security flaws. They are there
-on purpose so the Skill has something concrete to detect. **Do not fix them.** If you
-repair the sample, the review has nothing to find and the lesson stops working.
+| Part | What it does |
+|---|---|
+| Folder name, e.g. `add-insurer` | The skill's name. You can also run it as a command: `/add-insurer` |
+| `name` | Same as the folder name |
+| `description` | **When** to use it. Claude reads this to decide whether the skill fits the task |
+| The text below the header | The playbook: numbered steps, checks, and what to report |
 
-The file announces this itself. Its header comment is the marker to look for:
+## Before you start
 
-```typescript
-// Sample module for the skill demo. Contains three deliberate issues:
-//   1. Hardcoded credentials in the RTSP URL
-//   2. Unencrypted rtsp:// stream
-//   3. The stream URL (with credentials) written to logs
-```
-
-Treat any planted flaw or marker comment in this repository as fixed teaching
-material. The exercises guide you to notice and understand each flaw rather than
-correct it.
-
-## Prerequisites
-
-- Claude Code installed and running, so the `claude` command is available in your
-  terminal.
-- Git, to clone the repository.
-- Optional: [Deno](https://deno.com) or Node.js if you want to type check the sample
-  module locally.
-
-## Installation
-
-Clone the repository and move into it:
+Work in `termquote/`, with `claude` started there. You need CLAUDE.md and the subagents from labs 02 and 03. If you skipped them, copy them in, then restart Claude:
 
 ```bash
-git clone https://github.com/voldemortuk/acceler-policybazaar-labs.git
-cd acceler-policybazaar-labs/pb-day1-code-demo/04-skills
+ls CLAUDE.md || cp ../termquote-session-files/CLAUDE.md .
+mkdir -p .claude && cp -Rn ../termquote-session-files/.claude/agents .claude/
 ```
 
-No package installation or build step is required. The demo is plain files.
+## Step 1: create the skill
 
-## Project Structure
+> *Create a project skill at .claude/skills/add-insurer/SKILL.md for adding a new insurer to this quote engine. Its description should say to use it when asked to add, integrate or onboard an insurer. The steps: 1) Read the insurer's sample in data/insurers/<id>.json and note how rates are given, how often the premium is paid, the loadings and the eligibility limits. 2) Write src/insurers/<id>.ts following src/insurers/suraksha.ts, working in whole paise and converting the premium to yearly (half-yearly ×2, quarterly ×4, monthly ×12). 3) Register it in src/insurers/index.ts. 4) Add tests in tests/insurers.test.ts: price a 32-year-old non-smoker, ₹1 crore cover, 30-year term, worked out by hand in a comment, plus one rejection test. 5) Run npm test and npm run typecheck, then run npm run quote -- --age 32 --cover 1cr --term 30 and check the new price is believable, between ₹12,000 and ₹17,000 a year. Finish by showing the quote output and the hand-worked premium.*
 
-```text
-04-skills/
-├── cameraClient.ts     # Sample camera module with planted vulnerabilities (the review target)
-├── INSTRUCTIONS.md     # The lesson in Markdown: Build Your First Claude Code Skill
-├── Skills.docx         # The full Skills guide plus the demo walkthrough (source lesson)
-├── exercises/          # Step by step guides derived from the lesson
-│   ├── README.md                          # How to use the exercises and the key takeaways
-│   ├── 01-prerequisites.md                # Set up Claude Code and a working directory
-│   ├── 02-create-the-skill.md             # Author the surveillance-security-review Skill
-│   ├── 03-load-and-verify.md              # Restart Claude Code and confirm the Skill loads
-│   ├── 04-prepare-a-sample-for-review.md  # Study the sample and its planted issues
-│   ├── 05-run-the-review.md               # Run the review and read the findings
-│   └── 06-restrict-to-read-only.md        # Limit the Skill with allowed-tools
-├── .gitignore          # Ignores OS and editor noise
-└── README.md           # This file
-```
+Open `.claude/skills/add-insurer/SKILL.md` and find each part from the table above. Notice that it's plain English, and that its last steps are checks that prove the job is done.
 
-## Running the Demos
-
-### Demo: build the Skill and review the sample
-
-This is the main walkthrough. Follow it directly, or work through the matching files
-in `exercises/`.
-
-1. Create the Skill folder and its `SKILL.md`:
-
-   ```bash
-   mkdir -p ~/.claude/skills/surveillance-security-review
-   ```
-
-   Then add the `SKILL.md` content shown in `exercises/02-create-the-skill.md` (or in
-   `INSTRUCTIONS.md`).
-
-2. Restart Claude Code so it discovers the new Skill:
-
-   ```bash
-   claude
-   ```
-
-3. Confirm the Skill is registered:
-
-   ```
-   What skills do you have available?
-   ```
-
-4. Ask Claude to review the sample module from the repository root:
-
-   ```
-   Security-review cameraClient.ts
-   ```
-
-   Claude confirms it is loading `surveillance-security-review`, applies the checklist,
-   and returns findings grouped by severity, each with a recommended fix and a closing
-   verdict.
-
-5. Optional: restrict the Skill to read only tools by adding `allowed-tools` to the
-   frontmatter, as shown in `exercises/06-restrict-to-read-only.md`, then restart
-   Claude Code.
-
-### Optional: type check the sample locally
-
-The sample is a module rather than a runnable program, but you can confirm it parses:
+**If something went wrong,** copy the finished skill instead:
 
 ```bash
-deno check cameraClient.ts
+mkdir -p .claude && cp -R ../termquote-session-files/.claude/skills .claude/
 ```
 
-## Exercises
+## Check that Claude can use it
 
-The `exercises/` folder contains a short guide for each step of the lesson, plus an
-index at `exercises/README.md`. Start there. It explains how to use the guides and
-lists the lesson's key takeaways. Each guide tells you what to do, what to observe,
-what to look for in the code, and the intended learning outcome, and it points out the
-planted flaws so you learn to recognize them.
+1. Restart Claude (`/exit`, then `claude`).
+2. Type `/skills`: `add-insurer` is listed, at a small token cost, because only its description is loaded.
 
-Recommended order:
+## Step 2: use it without naming it
 
-1. `exercises/01-prerequisites.md`
-2. `exercises/02-create-the-skill.md`
-3. `exercises/03-load-and-verify.md`
-4. `exercises/04-prepare-a-sample-for-review.md`
-5. `exercises/05-run-the-review.md`
-6. `exercises/06-restrict-to-read-only.md`
+**Scenario:** the business has signed a new insurer, Amrit Life. Their sample API response has just arrived. Onboard them.
 
-## Additional Notes
+> *Add Amrit Life as an insurer.*
 
-- This exercise builds a personal Skill under `~/.claude/skills`, which follows you
-  across every project. To share a Skill with a team instead, place it in a
-  repository's `.claude/skills/` folder and commit it, so everyone receives it on
-  clone.
-- The `description` field is what Claude matches against, so phrase it in the language
-  people actually use. If a Skill does not trigger, add the terms you would really
-  type.
-- For larger Skills, keep `SKILL.md` short and move detailed material into separate
-  reference files that Claude loads only when needed. This is called progressive
-  disclosure.
-- The `allowed-tools` field is how you scope a Skill down to least privilege, such as
-  read only access for review and audit work.
+You don't mention the skill. Claude matches the request to the skill's description and follows the playbook.
+
+**Expected:**
+
+- A new file, `src/insurers/amrit.ts`, registered in `index.ts`
+- **₹14,520 a year** for age 32, non-smoker, ₹1 crore, 30 years. Amrit charges ₹330 per ₹10 lakh **per quarter**: ₹3,300 a quarter × 4 = ₹13,200, plus 10% for the term
+- Tests for that price and a rejection. Amrit won't cover anyone older than 55 at entry, or older than 75 when the policy ends
+- Tests, type check and a price check, all run without you asking
+
+The quote for age 32, ₹1 crore, 30 years now lists up to five insurers: Kavach ₹13,888, Suraksha ₹14,300, Nivaran ₹14,388, then Dhruv and Amrit at ₹14,520 each. (Without lab 03's fixes, Nivaran still shows ₹1,199. Without Dhruv, there are four.)
+
+## Step 3: it can also be run by name
+
+Type `/add` and see `/add-insurer` in the suggestions, then press Esc. Don't run it: Amrit is already added.
+
+The description lets Claude choose the skill by itself; the `/` command lets you choose it on purpose. Both run the same playbook.
+
+## Key points
+
+- A skill is a folder with a `SKILL.md`. Put it in `.claude/skills/` and commit it.
+- Create one by asking Claude, or write it yourself in plain English.
+- The description decides when it's used.
+- Only the description costs context until the skill runs.
+- End every skill with checks that prove the job is done.
+
+Next: [05. MCP](../05-mcp/).
