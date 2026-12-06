@@ -1,0 +1,24 @@
+{
+  "insurer": "Suraksha Life",
+  "plan": "Suraksha Smart Term",
+  "annualRatePerLakhPaise": [
+    { "minAge": 18, "maxAge": 25, "rate": 9000 },
+    { "minAge": 26, "maxAge": 30, "rate": 10500 },
+    { "minAge": 31, "maxAge": 35, "rate": 13000 },
+    { "minAge": 36, "maxAge": 40, "rate": 17500 },
+    { "minAge": 41, "maxAge": 45, "rate": 25000 },
+    { "minAge": 46, "maxAge": 50, "rate": 36000 },
+    { "minAge": 51, "maxAge": 55, "rate": 52000 },
+    { "minAge": 56, "maxAge": 60, "rate": 76000 },
+    { "minAge": 61, "maxAge": 65, "rate": 110000 }
+  ],
+  "smokerLoadingPercent": 70,
+  "termLoadingPercentPerYearOver20": 1,
+  "eligibility": {
+    "minEntryAge": 18,
+    "maxEntryAge": 65,
+    "maxMaturityAge": 85,
+    "minCoverRupees": 2500000,
+    "maxCoverRupees": 200000000
+  }
+}

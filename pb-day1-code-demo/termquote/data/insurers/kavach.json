@@ -1,0 +1,24 @@
+{
+  "carrier": "Kavach Insurance",
+  "product": "Kavach iProtect Term",
+  "pricing": {
+    "unit": "per_1000_sum_assured",
+    "annual_rates_inr": [
+      { "age_from": 18, "age_to": 25, "rate": "0.86" },
+      { "age_from": 26, "age_to": 30, "rate": "1.02" },
+      { "age_from": 31, "age_to": 35, "rate": "1.24" },
+      { "age_from": 36, "age_to": 40, "rate": "1.71" },
+      { "age_from": 41, "age_to": 45, "rate": "2.46" },
+      { "age_from": 46, "age_to": 50, "rate": "3.58" },
+      { "age_from": 51, "age_to": 55, "rate": "5.12" },
+      { "age_from": 56, "age_to": 60, "rate": "7.40" }
+    ],
+    "tobacco_loading": "0.65",
+    "term_loading_per_year_above_20": "0.012"
+  },
+  "underwriting": {
+    "entry_age": [18, 60],
+    "max_maturity_age": 75,
+    "sum_assured_inr": [2500000, 200000000]
+  }
+}

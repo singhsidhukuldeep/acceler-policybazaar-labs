@@ -1,0 +1,23 @@
+{
+  "company": "Nivaran Life",
+  "plan_name": "Nivaran Secure Term",
+  "premium_frequency": "monthly",
+  "rate_unit": "paise_per_lakh_cover",
+  "rates": {
+    "18-25": 760,
+    "26-30": 880,
+    "31-35": 1090,
+    "36-40": 1460,
+    "41-45": 2080,
+    "46-50": 3010,
+    "51-55": 4350,
+    "56-60": 6400
+  },
+  "smoker_multiplier_percent": 165,
+  "term_loading_percent_per_year_over_20": 1,
+  "limits": {
+    "max_entry_age": 60,
+    "max_maturity_age": 80,
+    "min_cover_rupees": 2500000
+  }
+}

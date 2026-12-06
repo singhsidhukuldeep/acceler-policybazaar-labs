@@ -1,0 +1,26 @@
+{
+  "insurerName": "Dhruv Life",
+  "product": {
+    "name": "Dhruv Term Shield",
+    "premiumMode": "HALF_YEARLY"
+  },
+  "rateCard": [
+    { "ages": "18-25", "rupeesPerLakh": 46 },
+    { "ages": "26-30", "rupeesPerLakh": 53 },
+    { "ages": "31-35", "rupeesPerLakh": 66 },
+    { "ages": "36-40", "rupeesPerLakh": 88 },
+    { "ages": "41-45", "rupeesPerLakh": 126 },
+    { "ages": "46-50", "rupeesPerLakh": 182 },
+    { "ages": "51-55", "rupeesPerLakh": 262 },
+    { "ages": "56-60", "rupeesPerLakh": 385 }
+  ],
+  "loadings": {
+    "smokerPercent": 60,
+    "termPercentPerYearAbove20": 1
+  },
+  "rules": {
+    "entryAge": { "min": 18, "max": 60 },
+    "maturityAgeMax": 80,
+    "coverRupees": { "min": 2500000, "max": 150000000 }
+  }
+}

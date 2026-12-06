@@ -1,0 +1,21 @@
+{
+  "name": "Amrit Life Insurance",
+  "plan": "Amrit Raksha Term",
+  "billing": "quarterly",
+  "rates_per_10_lakh_inr": [
+    { "band": "18-25", "quarterly": 230 },
+    { "band": "26-30", "quarterly": 265 },
+    { "band": "31-35", "quarterly": 330 },
+    { "band": "36-40", "quarterly": 445 },
+    { "band": "41-45", "quarterly": 630 },
+    { "band": "46-50", "quarterly": 905 },
+    { "band": "51-55", "quarterly": 1310 }
+  ],
+  "smoker_extra_pct": 75,
+  "long_term_extra": { "after_year": 20, "pct_per_year": 1 },
+  "eligibility": {
+    "max_age_at_entry": 55,
+    "max_age_at_maturity": 75,
+    "cover_inr": { "min": 5000000, "max": 100000000 }
+  }
+}
