@@ -35,6 +35,17 @@ Each task shows the terminal commands, and **a prompt you can give Claude instea
 - Spec Kit: [github.com/github/spec-kit](https://github.com/github/spec-kit), and its documentation at [github.github.io/spec-kit](https://github.github.io/spec-kit/)
 - uv, the tool used to install Spec Kit: [docs.astral.sh/uv](https://docs.astral.sh/uv/), and its [installation page](https://docs.astral.sh/uv/getting-started/installation/)
 
+> **On Windows:** these instructions are written for macOS and Linux.
+> - **WSL** (Linux inside Windows): everything works exactly as written.
+> - **Native Windows:**
+>   - Install **Git for Windows** first. Claude Code then runs `!` commands in **Git Bash**; without it, it uses PowerShell and the bash commands here fail.
+>   - Type the plain-terminal commands in this file in **Git Bash** too.
+>   - Install uv in PowerShell with: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+>   - In step 1a, use **`--script ps`** instead of `--script sh`.
+>   - If `specify` isn't found after installing, run `uv tool update-shell` and open a new terminal.
+>
+> None of this has been tested on Windows yet; it follows the official Claude Code, Spec Kit and uv documentation. Rehearse once on the Windows machine if you'll present from one.
+
 **1. Install Spec Kit** (once):
 
 ```bash
@@ -140,6 +151,8 @@ You're inside Claude, in your empty live folder.
 ```
 ! specify init --here --integration claude --script sh --extension git --non-interactive
 ```
+
+On Windows, use `--script ps` instead of `--script sh`.
 
 **Expect:** "Project ready", and the message "You're already in the project directory!"
 
@@ -279,7 +292,7 @@ Paste this instead of the `!` commands. **Example prompt** (replace the path wit
 
 **Expect:** Claude runs the commands, commits, and lists the 14 skills and the `.specify/` folder. (Tested: the result is the same as typing the commands.) Then carry on with 1c.
 
-If Spec Kit isn't installed, use `uvx --from specify-cli==1.4.8 specify init` in place of `specify init`, in either version.
+If Spec Kit isn't installed, use `uvx --from specify-cli==1.4.8 specify init` in place of `specify init`, in either version. On Windows, change `--script sh` to `--script ps` in the prompt too.
 
 **If something goes wrong:**
 

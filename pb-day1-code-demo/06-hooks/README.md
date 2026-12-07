@@ -31,6 +31,8 @@ Hooks are saved in `.claude/settings.json` (your team, through git), `.claude/se
 
 Work in `termquote/`. The test hook runs `npm test` after every edit, so the tests must be passing now. Check with `npm test`.
 
+> **On Windows:** both hooks in this lab are bash commands, so native Windows needs **Git for Windows** (Git Bash) installed. Claude Code runs hooks in Git Bash automatically, but falls back to PowerShell without it, and then these hooks fail. Also type this lab's commands, including the hand test in step 2, in **Git Bash**. On WSL, everything works as written.
+
 ## Step 1: add the two hooks
 
 Exit Claude (`/exit`), then inside `termquote/`:

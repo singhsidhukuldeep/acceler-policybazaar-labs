@@ -44,6 +44,8 @@ Exit Claude (`/exit`), then in the terminal, inside `termquote/`:
 claude mcp add --scope project termquote -- npx tsx src/mcp-server.ts
 ```
 
+> **On Windows:** if `/mcp` later shows the server as failed, remove it with `claude mcp remove termquote` and add it again with `cmd /c` in front of `npx`: `claude mcp add --scope project termquote -- cmd /c npx tsx src/mcp-server.ts`. Some Windows setups can't start `npx` directly. On WSL, use the command as written.
+
 | Part | Meaning |
 |---|---|
 | `claude mcp add` | Add an MCP server to Claude Code |

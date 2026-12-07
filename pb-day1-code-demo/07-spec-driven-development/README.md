@@ -98,7 +98,16 @@ To build less, you can ask for only the first user story: `/speckit-implement on
   uv --version
   ```
 
-  On Windows, see [uv's install page](https://docs.astral.sh/uv/getting-started/installation/).
+  On Windows, in PowerShell:
+
+  ```powershell
+  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+  ```
+
+> **On Windows:**
+> - Install **Git for Windows**, so Claude Code runs `!` commands in Git Bash, and type this lab's terminal commands in **Git Bash**. On WSL, everything works as written.
+> - In `specify init`, use **`--script ps`** instead of `--script sh`. That's Spec Kit's default on Windows: its helper scripts are then PowerShell. Spec Kit recommends PowerShell 7; the older Windows PowerShell 5.1 still works for now, but its support is being phased out.
+> - If `specify` isn't found after installing, run `uv tool update-shell`, then open a new terminal.
 
 **Official links:**
 
@@ -134,7 +143,7 @@ cd migration-engine
 |---|---|
 | `specify init migration-engine` | Create a new folder called `migration-engine` and set Spec Kit up in it |
 | `--integration claude` | Install the Spec Kit commands as Claude Code skills |
-| `--script sh` | Use bash helper scripts. On Windows, use `--script ps` |
+| `--script sh` | Use bash helper scripts. On Windows, use `--script ps` (PowerShell) |
 | `--extension git` | Add the optional git extension, so `/speckit-specify` creates a feature branch |
 | `--non-interactive` | Use defaults instead of asking questions |
 
@@ -177,7 +186,7 @@ Then paste, replacing `<path-to-this-repo>` with where you cloned this repo:
 
 > *Set up this empty folder as a Spec Kit project for Claude Code. Run `specify init --here --integration claude --script sh --extension git --non-interactive`. Then copy prd-migration-engine.md and the starter folder from <path-to-this-repo>/pb-day1-code-demo/07-spec-driven-development into this folder, run git init, and commit everything with the message "Start from the PRD". Finally, list what Spec Kit added, including the skills in .claude/skills.*
 
-Claude runs the commands, commits, and lists the 14 skills and the `.specify/` folder. Then **restart Claude** (`/exit`, then `claude`) so the new `/speckit` commands are loaded. If Spec Kit isn't installed, replace `specify init` in the prompt with `uvx --from specify-cli==1.4.8 specify init`.
+Claude runs the commands, commits, and lists the 14 skills and the `.specify/` folder. Then **restart Claude** (`/exit`, then `claude`) so the new `/speckit` commands are loaded. If Spec Kit isn't installed, replace `specify init` in the prompt with `uvx --from specify-cli==1.4.8 specify init`. On Windows, change `--script sh` to `--script ps` in the prompt too.
 
 **Start Claude Code** in the project folder:
 
